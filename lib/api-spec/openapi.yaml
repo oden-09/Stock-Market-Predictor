@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: IDX Stock Market Analysis API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: market
+    description: Market overview and data
+  - name: stocks
+    description: Stock data and analysis
+  - name: portfolio
+    description: Portfolio management
+  - name: watchlist
+    description: Watchlist management
+  - name: ai
+    description: AI-powered analysis
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,316 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /market/overview:
+    get:
+      operationId: getMarketOverview
+      tags: [market]
+      summary: Get market overview including IHSG, LQ45, and sector performance
+      responses:
+        "200":
+          description: Market overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketOverview"
+
+  /market/movers:
+    get:
+      operationId: getMarketMovers
+      tags: [market]
+      summary: Get top gainers and losers
+      responses:
+        "200":
+          description: Market movers
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketMovers"
+
+  /stocks/search:
+    get:
+      operationId: searchStocks
+      tags: [stocks]
+      summary: Search Indonesian stocks by symbol or name
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StockSearchResult"
+
+  /stocks/{symbol}:
+    get:
+      operationId: getStock
+      tags: [stocks]
+      summary: Get stock OHLCV price history
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["1d", "5d", "1mo", "3mo", "6mo", "1y", "2y", "5y"]
+      responses:
+        "200":
+          description: Stock data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockData"
+        "404":
+          description: Stock not found
+
+  /stocks/{symbol}/quote:
+    get:
+      operationId: getStockQuote
+      tags: [stocks]
+      summary: Get live stock quote
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Stock quote
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockQuote"
+
+  /stocks/{symbol}/indicators:
+    get:
+      operationId: getStockIndicators
+      tags: [stocks]
+      summary: Get technical indicators for a stock
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ["1mo", "3mo", "6mo", "1y", "2y"]
+      responses:
+        "200":
+          description: Technical indicators
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TechnicalIndicators"
+
+  /stocks/{symbol}/predict:
+    get:
+      operationId: getStockPrediction
+      tags: [stocks]
+      summary: Get AI-powered stock prediction and signals
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Stock prediction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockPrediction"
+
+  /portfolio/holdings:
+    get:
+      operationId: getPortfolioHoldings
+      tags: [portfolio]
+      summary: Get all portfolio holdings
+      responses:
+        "200":
+          description: Portfolio holdings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Holding"
+    post:
+      operationId: createHolding
+      tags: [portfolio]
+      summary: Add a new holding to portfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateHoldingBody"
+      responses:
+        "201":
+          description: Holding created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holding"
+        "400":
+          description: Invalid request
+
+  /portfolio/holdings/{id}:
+    patch:
+      operationId: updateHolding
+      tags: [portfolio]
+      summary: Update a holding
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateHoldingBody"
+      responses:
+        "200":
+          description: Holding updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Holding"
+        "404":
+          description: Holding not found
+    delete:
+      operationId: deleteHolding
+      tags: [portfolio]
+      summary: Remove a holding from portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Holding deleted
+        "404":
+          description: Holding not found
+
+  /portfolio/summary:
+    get:
+      operationId: getPortfolioSummary
+      tags: [portfolio]
+      summary: Get portfolio summary with P&L and performance
+      responses:
+        "200":
+          description: Portfolio summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSummary"
+
+  /portfolio/risk:
+    get:
+      operationId: getPortfolioRisk
+      tags: [portfolio]
+      summary: Get portfolio risk metrics (VaR, Sharpe ratio, correlation)
+      responses:
+        "200":
+          description: Risk metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskMetrics"
+
+  /watchlist:
+    get:
+      operationId: getWatchlist
+      tags: [watchlist]
+      summary: Get watchlist with live quotes
+      responses:
+        "200":
+          description: Watchlist
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WatchlistItem"
+    post:
+      operationId: addToWatchlist
+      tags: [watchlist]
+      summary: Add stock to watchlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddToWatchlistBody"
+      responses:
+        "201":
+          description: Added to watchlist
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WatchlistItem"
+        "400":
+          description: Invalid request
+
+  /watchlist/{symbol}:
+    delete:
+      operationId: removeFromWatchlist
+      tags: [watchlist]
+      summary: Remove stock from watchlist
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Removed from watchlist
+        "404":
+          description: Stock not in watchlist
+
+  /ai/analyze:
+    post:
+      operationId: analyzeStock
+      tags: [ai]
+      summary: Get AI-powered stock analysis and recommendation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeStockBody"
+      responses:
+        "200":
+          description: AI analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockAnalysis"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +349,465 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    MarketOverview:
+      type: object
+      properties:
+        ihsg:
+          $ref: "#/components/schemas/IndexData"
+        lq45:
+          $ref: "#/components/schemas/IndexData"
+        sectors:
+          type: array
+          items:
+            $ref: "#/components/schemas/SectorData"
+        timestamp:
+          type: string
+      required: [ihsg, lq45, sectors, timestamp]
+
+    IndexData:
+      type: object
+      properties:
+        name:
+          type: string
+        value:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        volume:
+          type: ["integer", "null"]
+      required: [name, value, change, changePercent]
+
+    SectorData:
+      type: object
+      properties:
+        name:
+          type: string
+        change:
+          type: number
+        changePercent:
+          type: number
+      required: [name, change, changePercent]
+
+    MarketMovers:
+      type: object
+      properties:
+        gainers:
+          type: array
+          items:
+            $ref: "#/components/schemas/MoverItem"
+        losers:
+          type: array
+          items:
+            $ref: "#/components/schemas/MoverItem"
+      required: [gainers, losers]
+
+    MoverItem:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        volume:
+          type: integer
+      required: [symbol, name, price, change, changePercent, volume]
+
+    StockSearchResult:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        exchange:
+          type: string
+        type:
+          type: string
+      required: [symbol, name, exchange, type]
+
+    CandleStick:
+      type: object
+      properties:
+        date:
+          type: string
+        open:
+          type: number
+        high:
+          type: number
+        low:
+          type: number
+        close:
+          type: number
+        volume:
+          type: integer
+      required: [date, open, high, low, close, volume]
+
+    StockData:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        currency:
+          type: string
+        candles:
+          type: array
+          items:
+            $ref: "#/components/schemas/CandleStick"
+        currentPrice:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        marketCap:
+          type: ["number", "null"]
+        peRatio:
+          type: ["number", "null"]
+        dividendYield:
+          type: ["number", "null"]
+        week52High:
+          type: ["number", "null"]
+        week52Low:
+          type: ["number", "null"]
+        avgVolume:
+          type: ["integer", "null"]
+      required: [symbol, name, currency, candles, currentPrice, change, changePercent]
+
+    StockQuote:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        open:
+          type: number
+        high:
+          type: number
+        low:
+          type: number
+        volume:
+          type: integer
+        marketCap:
+          type: ["number", "null"]
+        timestamp:
+          type: string
+      required: [symbol, name, price, change, changePercent, open, high, low, volume, timestamp]
+
+    IndicatorValues:
+      type: object
+      properties:
+        dates:
+          type: array
+          items:
+            type: string
+        values:
+          type: array
+          items:
+            type: ["number", "null"]
+      required: [dates, values]
+
+    MACDValues:
+      type: object
+      properties:
+        dates:
+          type: array
+          items:
+            type: string
+        macd:
+          type: array
+          items:
+            type: ["number", "null"]
+        signal:
+          type: array
+          items:
+            type: ["number", "null"]
+        histogram:
+          type: array
+          items:
+            type: ["number", "null"]
+      required: [dates, macd, signal, histogram]
+
+    BollingerValues:
+      type: object
+      properties:
+        dates:
+          type: array
+          items:
+            type: string
+        upper:
+          type: array
+          items:
+            type: ["number", "null"]
+        middle:
+          type: array
+          items:
+            type: ["number", "null"]
+        lower:
+          type: array
+          items:
+            type: ["number", "null"]
+      required: [dates, upper, middle, lower]
+
+    TechnicalIndicators:
+      type: object
+      properties:
+        symbol:
+          type: string
+        sma20:
+          $ref: "#/components/schemas/IndicatorValues"
+        sma50:
+          $ref: "#/components/schemas/IndicatorValues"
+        ema20:
+          $ref: "#/components/schemas/IndicatorValues"
+        rsi:
+          $ref: "#/components/schemas/IndicatorValues"
+        macd:
+          $ref: "#/components/schemas/MACDValues"
+        bollingerBands:
+          $ref: "#/components/schemas/BollingerValues"
+        signals:
+          type: array
+          items:
+            $ref: "#/components/schemas/TradingSignal"
+      required: [symbol, sma20, sma50, ema20, rsi, macd, bollingerBands, signals]
+
+    TradingSignal:
+      type: object
+      properties:
+        indicator:
+          type: string
+        signal:
+          type: string
+          enum: ["BUY", "SELL", "NEUTRAL"]
+        strength:
+          type: string
+          enum: ["STRONG", "MODERATE", "WEAK"]
+        description:
+          type: string
+      required: [indicator, signal, strength, description]
+
+    StockPrediction:
+      type: object
+      properties:
+        symbol:
+          type: string
+        overallSignal:
+          type: string
+          enum: ["STRONG_BUY", "BUY", "NEUTRAL", "SELL", "STRONG_SELL"]
+        confidence:
+          type: number
+        targetPrice:
+          type: number
+        stopLoss:
+          type: number
+        signals:
+          type: array
+          items:
+            $ref: "#/components/schemas/TradingSignal"
+        summary:
+          type: string
+        riskLevel:
+          type: string
+          enum: ["LOW", "MEDIUM", "HIGH", "VERY_HIGH"]
+      required: [symbol, overallSignal, confidence, targetPrice, stopLoss, signals, summary, riskLevel]
+
+    Holding:
+      type: object
+      properties:
+        id:
+          type: integer
+        symbol:
+          type: string
+        name:
+          type: string
+        lots:
+          type: integer
+        avgBuyPrice:
+          type: number
+        currentPrice:
+          type: ["number", "null"]
+        currentValue:
+          type: ["number", "null"]
+        costBasis:
+          type: number
+        unrealizedPnl:
+          type: ["number", "null"]
+        unrealizedPnlPercent:
+          type: ["number", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required: [id, symbol, name, lots, avgBuyPrice, costBasis, createdAt, updatedAt]
+
+    CreateHoldingBody:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        lots:
+          type: integer
+        avgBuyPrice:
+          type: number
+        notes:
+          type: ["string", "null"]
+      required: [symbol, name, lots, avgBuyPrice]
+
+    UpdateHoldingBody:
+      type: object
+      properties:
+        lots:
+          type: integer
+        avgBuyPrice:
+          type: number
+        notes:
+          type: ["string", "null"]
+
+    PortfolioSummary:
+      type: object
+      properties:
+        totalCost:
+          type: number
+        totalValue:
+          type: number
+        totalUnrealizedPnl:
+          type: number
+        totalUnrealizedPnlPercent:
+          type: number
+        dayChange:
+          type: number
+        dayChangePercent:
+          type: number
+        holdings:
+          type: array
+          items:
+            $ref: "#/components/schemas/Holding"
+        topPerformer:
+          $ref: "#/components/schemas/Holding"
+        worstPerformer:
+          $ref: "#/components/schemas/Holding"
+      required: [totalCost, totalValue, totalUnrealizedPnl, totalUnrealizedPnlPercent, dayChange, dayChangePercent, holdings]
+
+    RiskMetrics:
+      type: object
+      properties:
+        valueAtRisk95:
+          type: number
+        valueAtRisk99:
+          type: number
+        sharpeRatio:
+          type: number
+        beta:
+          type: number
+        maxDrawdown:
+          type: number
+        volatility:
+          type: number
+        diversificationScore:
+          type: number
+        positionSizes:
+          type: array
+          items:
+            $ref: "#/components/schemas/PositionSize"
+      required: [valueAtRisk95, valueAtRisk99, sharpeRatio, beta, maxDrawdown, volatility, diversificationScore, positionSizes]
+
+    PositionSize:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+        weight:
+          type: number
+        value:
+          type: number
+        recommendation:
+          type: string
+      required: [symbol, name, weight, value, recommendation]
+
+    WatchlistItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        symbol:
+          type: string
+        name:
+          type: string
+        price:
+          type: ["number", "null"]
+        change:
+          type: ["number", "null"]
+        changePercent:
+          type: ["number", "null"]
+        addedAt:
+          type: string
+      required: [id, symbol, name, addedAt]
+
+    AddToWatchlistBody:
+      type: object
+      properties:
+        symbol:
+          type: string
+        name:
+          type: string
+      required: [symbol, name]
+
+    AnalyzeStockBody:
+      type: object
+      properties:
+        symbol:
+          type: string
+        includeNews:
+          type: boolean
+      required: [symbol]
+
+    StockAnalysis:
+      type: object
+      properties:
+        symbol:
+          type: string
+        recommendation:
+          type: string
+          enum: ["STRONG_BUY", "BUY", "HOLD", "SELL", "STRONG_SELL"]
+        analysis:
+          type: string
+        keyPoints:
+          type: array
+          items:
+            type: string
+        risks:
+          type: array
+          items:
+            type: string
+        targetPrice:
+          type: number
+        stopLoss:
+          type: number
+        timeHorizon:
+          type: string
+      required: [symbol, recommendation, analysis, keyPoints, risks, targetPrice, stopLoss, timeHorizon]

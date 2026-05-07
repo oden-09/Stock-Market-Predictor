@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Saham Analyzer – IDX Stock Platform"
+version = "1.0.0"
+id = "artifacts/saham-analyzer"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19246
+
+[services.development]
+run = "pnpm --filter @workspace/saham-analyzer run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/saham-analyzer", "run", "build" ]
+publicDir = "artifacts/saham-analyzer/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19246"
+BASE_PATH = "/"
