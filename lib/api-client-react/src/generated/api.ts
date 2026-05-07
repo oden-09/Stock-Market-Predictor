@@ -26,6 +26,10 @@ import type {
   Holding,
   MarketMovers,
   MarketOverview,
+  MarketPrediction,
+  MarketPredictionBody,
+  PortfolioFeedback,
+  PortfolioFeedbackBody,
   PortfolioSummary,
   RiskMetrics,
   SearchStocksParams,
@@ -1577,4 +1581,176 @@ export const useAnalyzeStock = <
   TContext
 > => {
   return useMutation(getAnalyzeStockMutationOptions(options));
+};
+
+/**
+ * @summary AI portfolio activity feedback and coaching
+ */
+export const getGetPortfolioFeedbackUrl = () => {
+  return `/api/ai/portfolio-feedback`;
+};
+
+export const getPortfolioFeedback = async (
+  portfolioFeedbackBody: PortfolioFeedbackBody,
+  options?: RequestInit,
+): Promise<PortfolioFeedback> => {
+  return customFetch<PortfolioFeedback>(getGetPortfolioFeedbackUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(portfolioFeedbackBody),
+  });
+};
+
+export const getGetPortfolioFeedbackMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getPortfolioFeedback>>,
+    TError,
+    { data: BodyType<PortfolioFeedbackBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof getPortfolioFeedback>>,
+  TError,
+  { data: BodyType<PortfolioFeedbackBody> },
+  TContext
+> => {
+  const mutationKey = ["getPortfolioFeedback"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof getPortfolioFeedback>>,
+    { data: BodyType<PortfolioFeedbackBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return getPortfolioFeedback(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GetPortfolioFeedbackMutationResult = NonNullable<
+  Awaited<ReturnType<typeof getPortfolioFeedback>>
+>;
+export type GetPortfolioFeedbackMutationBody = BodyType<PortfolioFeedbackBody>;
+export type GetPortfolioFeedbackMutationError = ErrorType<unknown>;
+
+/**
+ * @summary AI portfolio activity feedback and coaching
+ */
+export const useGetPortfolioFeedback = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getPortfolioFeedback>>,
+    TError,
+    { data: BodyType<PortfolioFeedbackBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof getPortfolioFeedback>>,
+  TError,
+  { data: BodyType<PortfolioFeedbackBody> },
+  TContext
+> => {
+  return useMutation(getGetPortfolioFeedbackMutationOptions(options));
+};
+
+/**
+ * @summary AI IHSG and sector index predictions
+ */
+export const getGetMarketPredictionUrl = () => {
+  return `/api/ai/market-prediction`;
+};
+
+export const getMarketPrediction = async (
+  marketPredictionBody: MarketPredictionBody,
+  options?: RequestInit,
+): Promise<MarketPrediction> => {
+  return customFetch<MarketPrediction>(getGetMarketPredictionUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(marketPredictionBody),
+  });
+};
+
+export const getGetMarketPredictionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getMarketPrediction>>,
+    TError,
+    { data: BodyType<MarketPredictionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof getMarketPrediction>>,
+  TError,
+  { data: BodyType<MarketPredictionBody> },
+  TContext
+> => {
+  const mutationKey = ["getMarketPrediction"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof getMarketPrediction>>,
+    { data: BodyType<MarketPredictionBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return getMarketPrediction(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type GetMarketPredictionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof getMarketPrediction>>
+>;
+export type GetMarketPredictionMutationBody = BodyType<MarketPredictionBody>;
+export type GetMarketPredictionMutationError = ErrorType<unknown>;
+
+/**
+ * @summary AI IHSG and sector index predictions
+ */
+export const useGetMarketPrediction = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof getMarketPrediction>>,
+    TError,
+    { data: BodyType<MarketPredictionBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof getMarketPrediction>>,
+  TError,
+  { data: BodyType<MarketPredictionBody> },
+  TContext
+> => {
+  return useMutation(getGetMarketPredictionMutationOptions(options));
 };

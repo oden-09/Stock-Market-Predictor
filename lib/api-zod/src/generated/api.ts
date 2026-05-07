@@ -431,3 +431,58 @@ export const AnalyzeStockResponse = zod.object({
   stopLoss: zod.number(),
   timeHorizon: zod.string(),
 });
+
+/**
+ * @summary AI portfolio activity feedback and coaching
+ */
+export const GetPortfolioFeedbackBody = zod.object({
+  includeMarketContext: zod.boolean().optional(),
+});
+
+export const GetPortfolioFeedbackResponse = zod.object({
+  overallGrade: zod.string(),
+  summary: zod.string(),
+  strengths: zod.array(zod.string()),
+  weaknesses: zod.array(zod.string()),
+  actionItems: zod.array(
+    zod.object({
+      priority: zod.enum(["HIGH", "MEDIUM", "LOW"]),
+      action: zod.string(),
+      rationale: zod.string(),
+      symbol: zod.string().nullish(),
+    }),
+  ),
+  riskAssessment: zod.string(),
+  diversificationAdvice: zod.string(),
+  generatedAt: zod.string(),
+});
+
+/**
+ * @summary AI IHSG and sector index predictions
+ */
+export const GetMarketPredictionBody = zod.object({
+  horizon: zod.enum(["1w", "1m", "3m"]).optional(),
+});
+
+export const GetMarketPredictionResponse = zod.object({
+  horizon: zod.string(),
+  ihsgOutlook: zod.object({
+    bias: zod.enum(["BULLISH", "NEUTRAL", "BEARISH"]),
+    targetLow: zod.number(),
+    targetHigh: zod.number(),
+    confidence: zod.number(),
+    rationale: zod.string(),
+  }),
+  sectorOutlooks: zod.array(
+    zod.object({
+      sector: zod.string(),
+      bias: zod.enum(["BULLISH", "NEUTRAL", "BEARISH"]),
+      rationale: zod.string(),
+      topPick: zod.string().nullish(),
+    }),
+  ),
+  macroFactors: zod.array(zod.string()),
+  risks: zod.array(zod.string()),
+  catalysts: zod.array(zod.string()),
+  generatedAt: zod.string(),
+});

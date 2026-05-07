@@ -342,6 +342,44 @@ paths:
               schema:
                 $ref: "#/components/schemas/StockAnalysis"
 
+  /ai/portfolio-feedback:
+    post:
+      operationId: getPortfolioFeedback
+      tags: [ai]
+      summary: AI portfolio activity feedback and coaching
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortfolioFeedbackBody"
+      responses:
+        "200":
+          description: Portfolio feedback
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioFeedback"
+
+  /ai/market-prediction:
+    post:
+      operationId: getMarketPrediction
+      tags: [ai]
+      summary: AI IHSG and sector index predictions
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarketPredictionBody"
+      responses:
+        "200":
+          description: Market prediction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketPrediction"
+
 components:
   schemas:
     HealthStatus:
@@ -811,3 +849,116 @@ components:
         timeHorizon:
           type: string
       required: [symbol, recommendation, analysis, keyPoints, risks, targetPrice, stopLoss, timeHorizon]
+
+    PortfolioFeedbackBody:
+      type: object
+      properties:
+        includeMarketContext:
+          type: boolean
+      required: []
+
+    PortfolioFeedback:
+      type: object
+      properties:
+        overallGrade:
+          type: string
+        summary:
+          type: string
+        strengths:
+          type: array
+          items:
+            type: string
+        weaknesses:
+          type: array
+          items:
+            type: string
+        actionItems:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActionItem"
+        riskAssessment:
+          type: string
+        diversificationAdvice:
+          type: string
+        generatedAt:
+          type: string
+      required: [overallGrade, summary, strengths, weaknesses, actionItems, riskAssessment, diversificationAdvice, generatedAt]
+
+    ActionItem:
+      type: object
+      properties:
+        priority:
+          type: string
+          enum: ["HIGH", "MEDIUM", "LOW"]
+        action:
+          type: string
+        rationale:
+          type: string
+        symbol:
+          type: ["string", "null"]
+      required: [priority, action, rationale]
+
+    MarketPredictionBody:
+      type: object
+      properties:
+        horizon:
+          type: string
+          enum: ["1w", "1m", "3m"]
+      required: []
+
+    MarketPrediction:
+      type: object
+      properties:
+        horizon:
+          type: string
+        ihsgOutlook:
+          $ref: "#/components/schemas/IndexOutlook"
+        sectorOutlooks:
+          type: array
+          items:
+            $ref: "#/components/schemas/SectorOutlook"
+        macroFactors:
+          type: array
+          items:
+            type: string
+        risks:
+          type: array
+          items:
+            type: string
+        catalysts:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+      required: [horizon, ihsgOutlook, sectorOutlooks, macroFactors, risks, catalysts, generatedAt]
+
+    IndexOutlook:
+      type: object
+      properties:
+        bias:
+          type: string
+          enum: ["BULLISH", "NEUTRAL", "BEARISH"]
+        targetLow:
+          type: number
+        targetHigh:
+          type: number
+        confidence:
+          type: number
+        rationale:
+          type: string
+      required: [bias, targetLow, targetHigh, confidence, rationale]
+
+    SectorOutlook:
+      type: object
+      properties:
+        sector:
+          type: string
+        bias:
+          type: string
+          enum: ["BULLISH", "NEUTRAL", "BEARISH"]
+        rationale:
+          type: string
+        topPick:
+          type: ["string", "null"]
+      required: [sector, bias, rationale]

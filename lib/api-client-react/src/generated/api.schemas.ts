@@ -298,6 +298,95 @@ export interface StockAnalysis {
   timeHorizon: string;
 }
 
+export interface PortfolioFeedbackBody {
+  includeMarketContext?: boolean;
+}
+
+export type ActionItemPriority =
+  (typeof ActionItemPriority)[keyof typeof ActionItemPriority];
+
+export const ActionItemPriority = {
+  HIGH: "HIGH",
+  MEDIUM: "MEDIUM",
+  LOW: "LOW",
+} as const;
+
+export interface ActionItem {
+  priority: ActionItemPriority;
+  action: string;
+  rationale: string;
+  /** @nullable */
+  symbol?: string | null;
+}
+
+export interface PortfolioFeedback {
+  overallGrade: string;
+  summary: string;
+  strengths: string[];
+  weaknesses: string[];
+  actionItems: ActionItem[];
+  riskAssessment: string;
+  diversificationAdvice: string;
+  generatedAt: string;
+}
+
+export type MarketPredictionBodyHorizon =
+  (typeof MarketPredictionBodyHorizon)[keyof typeof MarketPredictionBodyHorizon];
+
+export const MarketPredictionBodyHorizon = {
+  "1w": "1w",
+  "1m": "1m",
+  "3m": "3m",
+} as const;
+
+export interface MarketPredictionBody {
+  horizon?: MarketPredictionBodyHorizon;
+}
+
+export type IndexOutlookBias =
+  (typeof IndexOutlookBias)[keyof typeof IndexOutlookBias];
+
+export const IndexOutlookBias = {
+  BULLISH: "BULLISH",
+  NEUTRAL: "NEUTRAL",
+  BEARISH: "BEARISH",
+} as const;
+
+export interface IndexOutlook {
+  bias: IndexOutlookBias;
+  targetLow: number;
+  targetHigh: number;
+  confidence: number;
+  rationale: string;
+}
+
+export type SectorOutlookBias =
+  (typeof SectorOutlookBias)[keyof typeof SectorOutlookBias];
+
+export const SectorOutlookBias = {
+  BULLISH: "BULLISH",
+  NEUTRAL: "NEUTRAL",
+  BEARISH: "BEARISH",
+} as const;
+
+export interface SectorOutlook {
+  sector: string;
+  bias: SectorOutlookBias;
+  rationale: string;
+  /** @nullable */
+  topPick?: string | null;
+}
+
+export interface MarketPrediction {
+  horizon: string;
+  ihsgOutlook: IndexOutlook;
+  sectorOutlooks: SectorOutlook[];
+  macroFactors: string[];
+  risks: string[];
+  catalysts: string[];
+  generatedAt: string;
+}
+
 export type SearchStocksParams = {
   q: string;
 };

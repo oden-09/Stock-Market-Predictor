@@ -10,6 +10,7 @@ import Portfolio from "@/pages/Portfolio";
 import PortfolioRisk from "@/pages/PortfolioRisk";
 import Watchlist from "@/pages/Watchlist";
 import AIAnalysis from "@/pages/AIAnalysis";
+import AICoach from "@/pages/AICoach";
 import {
   LayoutDashboard,
   TrendingUp,
@@ -18,6 +19,7 @@ import {
   Star,
   Brain,
   BarChart2,
+  GraduationCap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +36,7 @@ const navItems = [
   { path: "/portfolio/risk", label: "Risk", icon: Shield },
   { path: "/watchlist", label: "Watchlist", icon: Star },
   { path: "/ai-analysis", label: "AI Analysis", icon: Brain },
+  { path: "/ai-coach", label: "AI Coach", icon: GraduationCap },
 ];
 
 function Sidebar() {
@@ -106,6 +109,7 @@ function Router() {
         <Route path="/portfolio/risk" component={PortfolioRisk} />
         <Route path="/watchlist" component={Watchlist} />
         <Route path="/ai-analysis" component={AIAnalysis} />
+        <Route path="/ai-coach" component={AICoach} />
         <Route component={NotFound} />
       </Switch>
     </Layout>
